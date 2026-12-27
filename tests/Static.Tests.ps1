@@ -42,6 +42,6 @@ Describe 'HyperPS Manager - static checks' {
 
     It 'contains update version markers' {
         $script:source | Should -Match '# Version: 1\.1\.0'
-        $script:source | Should -Match "\$AppVersion = '1\.1\.0'"
+        $script:source | Should -Match '\$AppVersion = ''1\.1\.0'''
     }
 }
