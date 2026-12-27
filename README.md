@@ -12,7 +12,7 @@ Konsolowy menedżer Microsoft Hyper-V w PowerShellu.
 
 ### Pobranie i uruchomienie na Windows Server Core / bez GUI
 
-Program działa w konsoli PowerShell i nie wymaga pulpitu graficznego. Na Windows Server Core zaloguj się przez konsolę, SSH lub zdalną sesję PowerShell, uruchom PowerShell jako Administrator i wykonaj:
+Program działa w konsoli PowerShell i nie wymaga pulpitu graficznego. Skrypt jest zapisany w czystym ASCII, aby uniknąć problemów z kodowaniem Windows PowerShell 5.1. Na Windows Server Core zaloguj się przez konsolę, SSH lub zdalną sesję PowerShell, uruchom PowerShell jako Administrator i wykonaj:
 
 ```powershell
 curl.exe -fL "https://raw.githubusercontent.com/mariuszjarota/hyperps-manager/main/HyperPS-Manager.ps1" -o "HyperPS-Manager.ps1"
@@ -41,7 +41,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 Przy starcie program sprawdza aktualizację z gałęzi `main`. Jeśli wykryje zmianę, pyta o pobranie, zachowuje kopię `.bak` i uruchamia nową wersję. Gdy GitHub jest niedostępny, kontynuuje na wersji lokalnej.
 
-## Funkcje w wersji 1.1.0
+## Funkcje w wersji 1.2.0
 
 ### Kreator VM
 - Wybór katalogu maszyny przez nawigację po folderach i dyskach.
@@ -82,7 +82,7 @@ Nie trzeba ręcznie wpisywać pełnych ścieżek do plików dysków.
 - Przed zmianami na dyskach z danymi wykonaj kopię zapasową.
 
 ## Testy
-Statyczne testy Pester są w katalogu `tests`. Uruchom:
+Testy statyczne Pester sprawdzają składnię przez parser Windows PowerShell 5.1, kodowanie ASCII, wersję i obecność kluczowych funkcji. Są w katalogu `tests`. Uruchom:
 
 ```powershell
 Install-Module Pester -MinimumVersion 5.0.0 -Scope CurrentUser
