@@ -1,4 +1,4 @@
-# HyperPS Manager
+﻿# HyperPS Manager
 # Version: 1.1.0
 #requires -Version 5.1
 #requires -RunAsAdministrator
