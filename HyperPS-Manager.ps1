@@ -27,9 +27,10 @@ function Check-Updates {
         if ([string]::IsNullOrWhiteSpace($local) -or -not (Test-Path -LiteralPath $local)) { return }
         $remoteFile = Join-Path $env:TEMP ('HyperPS-' + [guid]::NewGuid().ToString('N') + '.ps1')
         [IO.File]::WriteAllText($remoteFile, $remote, (New-Object Text.UTF8Encoding($true)))
-        $localHash = (Get-FileHash -LiteralPath $local -Algorithm SHA256).Hash
-        $remoteHash = (Get-FileHash -LiteralPath $remoteFile -Algorithm SHA256).Hash
-        if ($localHash -eq $remoteHash) {
+        $localText = [IO.File]::ReadAllText($local)
+        $localText = $localText.Replace(([string][char]13)+([string][char]10),[string][char]10)
+        $remoteText = $remote.Replace(([string][char]13)+([string][char]10),[string][char]10)
+        if ($localText -eq $remoteText) {
             Remove-Item -LiteralPath $remoteFile -Force
             $remoteFile = $null
             Write-Host "Wersja $AppVersion jest aktualna." -ForegroundColor Green
