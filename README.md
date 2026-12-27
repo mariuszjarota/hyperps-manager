@@ -1,63 +1,74 @@
 # HyperPS Manager
 
-Lekki, interaktywny menedżer Microsoft Hyper-V napisany w PowerShellu.
+Konsolowy menedżer Microsoft Hyper-V w PowerShellu.
 
 ## Wymagania
-
 - Windows Server / Windows z rolą Hyper-V i modułem PowerShell Hyper-V.
-- PowerShell 5.1 lub nowszy.
+- Windows PowerShell 5.1 lub nowszy.
 - Uruchomienie jako Administrator.
-- Dostęp do Internetu jest potrzebny wyłącznie do sprawdzenia aktualizacji.
+- Internet tylko do sprawdzania aktualizacji.
 
 ## Uruchomienie
-
-Uruchom PowerShell jako Administrator i wykonaj:
+Uruchom PowerShell jako Administrator:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\HyperPS-Manager.ps1
 ```
 
-Skrypt przy starcie sprawdza plik na gałęzi `main` repozytorium GitHub. Jeśli wykryje różnicę, zapyta o pobranie aktualizacji. Przed podmianą tworzy kopię `.bak`, a następnie uruchamia nową wersję w osobnym procesie PowerShell. Jeśli GitHub jest niedostępny, można kontynuować pracę na lokalnej wersji.
+Przy starcie program sprawdza aktualizację z gałęzi `main`. Jeśli wykryje zmianę, pyta o pobranie, zachowuje kopię `.bak` i uruchamia nową wersję. Gdy GitHub jest niedostępny, kontynuuje na wersji lokalnej.
 
-## Funkcje
+## Funkcje w wersji 1.1.0
 
-1. Lista maszyn wirtualnych.
-2. Tworzenie VM (generacja 1/2, RAM, katalog, opcjonalny dysk VHDX i istniejący vSwitch).
-3. Start, łagodne wyłączenie, zapis stanu, wymuszone wyłączenie i restart VM.
-4. Podłączenie istniejącego VHD/VHDX.
-5. Utworzenie i podłączenie dynamicznego VHDX.
-6. Wyświetlenie dysków przypisanych do VM.
-7. Przekazanie dysku fizycznego do VM (pass-through).
-8. Utworzenie zewnętrznego vSwitch na aktywnej fizycznej karcie sieciowej.
-9. Konfiguracja VLAN Access, Trunk i Untagged dla kart VM.
+### Kreator VM
+- Wybór katalogu maszyny przez nawigację po folderach i dyskach.
+- Generacja 1/2, RAM, liczba vCPU i istniejący vSwitch.
+- Świadomy wybór dysku: **utwórz nowy VHDX / podłącz istniejący VHD lub VHDX / utwórz VM bez dysku**.
+- Istniejący dysk wybierany z przeglądarki folderów; program pokazuje rozmiar i typ przed zatwierdzeniem.
 
-## Ważne uwagi dotyczące dysków
+### Dyski
+- Podłączanie istniejących VHD/VHDX przez przeglądarkę folderów.
+- Tworzenie dynamicznych VHDX w wybranym folderze.
+- Lista dysków VM i bezpieczne odłączanie bez kasowania pliku.
+- Lista fizycznych dysków hosta.
+- Pass-through fizycznego dysku do VM.
 
-- Podłączenie istniejącego VHD/VHDX nie kopiuje pliku i nie zmienia jego zawartości. Przed podłączeniem upewnij się, że plik nie jest aktywnie używany przez inną maszynę.
-- Pass-through wymaga przełączenia dysku hosta w stan Offline. Skrypt blokuje dyski systemowe i rozruchowe, pokazuje numer seryjny i wymaga potwierdzenia.
-- Nie podłączaj tego samego dysku do kilku uruchomionych maszyn, jeśli system plików i scenariusz nie obsługują współdzielenia.
-- Zmiana vSwitch może na chwilę przerwać połączenie sieciowe hosta. Przy zarządzaniu zdalnym wykonuj tę operację z konsoli out-of-band lub po zapewnieniu alternatywnej ścieżki dostępu.
-- Przed operacjami na nośnikach zawierających ważne dane wykonaj kopię zapasową.
+### Maszyny i sieć
+- Lista VM, start, wyłączenie, zapis stanu, wymuszone wyłączenie i restart.
+- Zmiana liczby vCPU i RAM.
+- Tworzenie External vSwitch na aktywnej karcie fizycznej.
+- VLAN Access, Trunk i Untagged dla kart VM.
 
-## Aktualizacje
+## Nawigacja po dyskach i folderach
+W przeglądarce:
+- wybierz numer folderu, aby wejść do środka;
+- wpisz `..`, aby przejść poziom wyżej;
+- wpisz `D`, aby wybrać inny dysk;
+- wybierz numer pliku VHD/VHDX, aby go wskazać;
+- wpisz `Q`, aby anulować.
 
-Źródłem aktualizacji jest plik `HyperPS-Manager.ps1` z gałęzi `main`. Wersja w nagłówku i kodzie aplikacji powinna być podbijana przy wydaniu nowej wersji. Aktualizator nie instaluje modułów ani dodatkowego oprogramowania.
+Nie trzeba ręcznie wpisywać pełnych ścieżek do plików dysków.
+
+## Bezpieczeństwo i uwagi
+- Podłączenie istniejącego VHD/VHDX nie kopiuje go i nie zmienia jego zawartości. Przed podłączeniem sprawdź, czy nie jest używany przez inną VM.
+- Kreator nie tworzy dysku, jeśli wybierzesz opcję bez dysku lub istniejący dysk.
+- Odłączenie dysku usuwa tylko przypisanie do VM; plik pozostaje na miejscu.
+- Pass-through wymaga stanu Offline na hoście. Skrypt blokuje dyski systemowe i rozruchowe, pokazuje numer seryjny i wymaga potwierdzenia.
+- Nie udostępniaj jednego zwykłego VHDX kilku uruchomionym VM jednocześnie.
+- Utworzenie External vSwitch może przerwać łączność hosta. Na serwerze zarządzanym zdalnie zapewnij konsolę out-of-band lub alternatywną ścieżkę dostępu.
+- Przed zmianami na dyskach z danymi wykonaj kopię zapasową.
 
 ## Testy
-
-W katalogu `tests` znajduje się zestaw testów statycznych Pester. Uruchom je na maszynie z PowerShell 5.1+:
+Statyczne testy Pester są w katalogu `tests`. Uruchom:
 
 ```powershell
-Install-Module Pester -Scope CurrentUser
+Install-Module Pester -MinimumVersion 5.0.0 -Scope CurrentUser
 Invoke-Pester .\tests
 ```
 
-Testy statyczne nie zastępują prób na hoście testowym Hyper-V. Przed użyciem na produkcyjnym hoście sprawdź tworzenie VM, podłączanie VHDX, pass-through i VLAN na środowisku testowym.
+GitHub Actions uruchamia testy na Windows PowerShell 5.1. To testy statyczne/parsera, nie testy integracyjne na prawdziwym Hyper-V. Operacje na VM, vSwitch i dyskach należy zweryfikować na testowym hoście przed użyciem produkcyjnym.
 
-## Ograniczenia obecnej wersji
-
-- Zarządzanie odbywa się w konsoli tekstowej.
-- Skrypt nie tworzy ani nie konfiguruje fizycznych VLAN na switchu sprzętowym.
-- Nie wykonuje automatycznego formatowania ani inicjalizacji dysków fizycznych.
-- Nie wykonuje automatycznej migracji maszyn ani konwersji dysków.
+## Ograniczenia
+- Interfejs jest tekstowy.
+- VLAN fizycznego switcha musi być skonfigurowany osobno na switchu sprzętowym.
+- Brak jeszcze migracji VM między hostami i zarządzania klastrem.
