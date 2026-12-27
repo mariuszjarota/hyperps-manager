@@ -159,7 +159,7 @@ function VM-Power {
     Write-Host '1 Start | 2 Shutdown | 3 Zapisz | 4 Force Off | 5 Restart'
     switch (Read-Host 'Operacja') {
         '1' { Start-VM -Name $vm.Name }
-        '2' { Stop-VM -Name $vm.Name -Shutdown }
+        '2' { Stop-VM -Name $vm.Name }
         '3' { Suspend-VM -Name $vm.Name }
         '4' { if (Confirm-Action 'Wymusić wyłączenie? Niezapisane dane mogą zostać utracone.') { Stop-VM -Name $vm.Name -TurnOff } }
         '5' { Restart-VM -Name $vm.Name }
