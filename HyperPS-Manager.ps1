@@ -73,7 +73,6 @@ function Select-FileByBrowser {
         Write-Host ''
         Write-Host "=== $Title ===" -ForegroundColor Cyan
         Write-Host "Folder: $current" -ForegroundColor DarkCyan
-        Write-Host '[0] Wybierz ten folder (tylko w trybie folderu)'
         Write-Host '[..] Folder nadrzędny | [D] Dyski | [Q] Anuluj'
         $dirs = @()
         $files = @()
