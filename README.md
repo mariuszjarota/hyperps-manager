@@ -9,7 +9,30 @@ Konsolowy menedżer Microsoft Hyper-V w PowerShellu.
 - Internet tylko do sprawdzania aktualizacji.
 
 ## Uruchomienie
-Uruchom PowerShell jako Administrator:
+
+### Pobranie i uruchomienie na Windows Server Core / bez GUI
+
+Program działa w konsoli PowerShell i nie wymaga pulpitu graficznego. Na Windows Server Core zaloguj się przez konsolę, SSH lub zdalną sesję PowerShell, uruchom PowerShell jako Administrator i wykonaj:
+
+```powershell
+curl.exe -fL "https://raw.githubusercontent.com/mariuszjarota/hyperps-manager/main/HyperPS-Manager.ps1" -o "HyperPS-Manager.ps1"
+Set-ExecutionPolicy -Scope Process Bypass -Force
+.\HyperPS-Manager.ps1
+```
+
+Używamy jawnie `curl.exe`, ponieważ w Windows PowerShell polecenie `curl` może być aliasem `Invoke-WebRequest`. Opcja `-fL` powoduje obsługę błędów HTTP i podążanie za przekierowaniami.
+
+Możesz też pobrać i uruchomić skrypt jedną komendą z `cmd.exe` uruchomionego jako Administrator:
+
+```cmd
+curl.exe -fL "https://raw.githubusercontent.com/mariuszjarota/hyperps-manager/main/HyperPS-Manager.ps1" -o "%TEMP%\HyperPS-Manager.ps1" && powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\HyperPS-Manager.ps1"
+```
+
+Nie jest potrzebny monitor, pulpit graficzny ani przeglądarka. Wymagane są uprawnienia Administratora oraz dostęp do GitHub, aby pobrać skrypt. Sam menedżer działa tekstowo w konsoli.
+
+### Uruchomienie z wcześniej pobranego pliku
+
+Uruchom PowerShell jako Administrator w katalogu, w którym znajduje się skrypt:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
