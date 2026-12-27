@@ -28,8 +28,9 @@ function Check-Updates {
         if ([string]::IsNullOrWhiteSpace($local) -or -not (Test-Path -LiteralPath $local)) { return }
         $remoteFile = Join-Path $env:TEMP ('HyperPS-' + [guid]::NewGuid().ToString('N') + '.ps1')
         [IO.File]::WriteAllText($remoteFile, $remote, (New-Object Text.UTF8Encoding($false)))
+        $parseTokens = $null
         $parseErrors = $null
-        [void][System.Management.Automation.Language.Parser]::ParseFile($remoteFile, [ref]$null, [ref]$parseErrors)
+        [void][System.Management.Automation.Language.Parser]::ParseFile($remoteFile, [ref]$parseTokens, [ref]$parseErrors)
         if ($parseErrors.Count -gt 0) { throw ('Downloaded update has PowerShell syntax errors: ' + $parseErrors[0].Message) }
         $localText = [IO.File]::ReadAllText($local).TrimStart([char]0xFEFF)
         $localText = $localText.Replace(([string][char]13)+([string][char]10),[string][char]10).TrimEnd([char]10)
